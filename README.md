@@ -13,6 +13,7 @@ Công cụ Bash chạy trên **Termux (Android, không cần root)** để quả
 - Gửi yêu cầu đến endpoint kiểm tra phiên và hiển thị HTTP status cùng phản hồi API.
 - Sao chép cookie vào clipboard khi đã cài Termux:API.
 - Xóa hồ sơ cookie cục bộ.
+- Cài hoặc gỡ lệnh ngắn `muse` để mở công cụ từ bất kỳ thư mục nào.
 
 ### Cài đặt nhanh
 
@@ -28,12 +29,24 @@ Yêu cầu: `bash`, `curl`. Nếu muốn dùng chức năng clipboard, cài ứn
 pkg install termux-api
 ```
 
+### Lệnh ngắn
+
+Sau khi cài công cụ, mở menu và chọn **6. Cài lệnh ngắn (muse)**. Script sẽ tạo symlink `~/bin/muse` và thêm `~/bin` vào `PATH` trong `~/.bashrc` hoặc `~/.zshrc`.
+
+Mở terminal mới (hoặc chạy `source ~/.bashrc` / `source ~/.zshrc` tương ứng), sau đó chạy:
+
+```bash
+muse
+```
+
+Để gỡ riêng lệnh ngắn, mở công cụ bằng `~/bin/muse-cookie` và chọn **7. Xóa lệnh ngắn (muse)**. Thao tác này chỉ xóa symlink do công cụ tạo và dòng PATH có dấu nhận diện riêng; không xóa script hoặc cookie đã lưu.
+
 ### Cách sử dụng
 
-1. Chạy `~/bin/muse-cookie`.
+1. Chạy `~/bin/muse-cookie` hoặc `muse` nếu đã cài lệnh ngắn.
 2. Chọn **1** để thêm tài khoản.
 3. Nhập tên hồ sơ, sau đó dán cookie phiên Muse.ai của chính bạn. Nội dung cookie được nhập ở chế độ ẩn.
-4. Dùng các mục **2–5** để liệt kê, kiểm tra phản hồi API, sao chép hoặc xóa hồ sơ.
+4. Dùng các mục **2–7** để liệt kê, kiểm tra phản hồi API, sao chép, xóa hồ sơ hoặc quản lý lệnh ngắn.
 
 Cookie phải chứa khóa phiên `hatch_sess`. Bạn cần tự lấy cookie từ phiên đăng nhập của mình trên trình duyệt; công cụ **không** tự đăng nhập, không trích xuất cookie từ trình duyệt và không cung cấp cookie cho người khác.
 
@@ -76,6 +89,7 @@ A Bash utility for **Termux on Android (no root required)** that manages Muse.ai
 - Send a session-check request and display the HTTP status and API response.
 - Copy a cookie to the Android clipboard when Termux:API is installed.
 - Delete a locally stored profile.
+- Install or remove the `muse` shortcut to launch the tool from any directory.
 
 ### Quick install
 
@@ -87,12 +101,24 @@ mkdir -p ~/bin && curl -fsSL https://raw.githubusercontent.com/khahdihdz/muse-co
 
 Requirements: `bash` and `curl`. Clipboard support additionally requires the compatible Termux:API app and `pkg install termux-api`.
 
+### Short command
+
+After installation, open the menu and select **6. Install short command (muse)**. The script creates a symlink at `~/bin/muse` and adds `~/bin` to `PATH` in `~/.bashrc` or `~/.zshrc`.
+
+Open a new terminal (or source the relevant shell profile), then run:
+
+```bash
+muse
+```
+
+To remove only the shortcut, launch the tool with `~/bin/muse-cookie` and select **7. Remove short command (muse)**. This removes only the symlink created by the tool and its marked PATH line; it does not delete the script or saved cookies.
+
 ### Usage
 
-1. Run `~/bin/muse-cookie`.
+1. Run `~/bin/muse-cookie`, or `muse` after installing the shortcut.
 2. Select **1** to add an account.
 3. Enter a profile name and paste your own Muse.ai session cookie. Input is hidden.
-4. Use menu options **2–5** to list, inspect the API response, copy, or delete a profile.
+4. Use menu options **2–7** to list, inspect the API response, copy, delete a profile, or manage the shortcut.
 
 The cookie must contain the `hatch_sess` key. You must obtain it from your own authenticated browser session. This tool does not log in, extract browser cookies automatically, or provide cookies.
 
