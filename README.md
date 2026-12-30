@@ -36,7 +36,7 @@ pkg install termux-api
 
 Mỗi lần chạy `~/bin/muse-cookie` hoặc `muse`, công cụ sẽ kiểm tra bản trên GitHub. Nếu có thay đổi, script hợp lệ sẽ thay thế bản đang chạy rồi tự khởi động lại. Nếu mất mạng hoặc GitHub không truy cập được, bản hiện tại vẫn tiếp tục chạy.
 
-Chọn **8. Kiểm tra / cập nhật ngay** để kiểm tra thủ công. Tệp tải tạm sẽ được dọn sau khi kiểm tra hoặc cập nhật. Cookie đã lưu không bị ảnh hưởng.
+Chọn **8. Kiểm tra cập nhật phiên bản** để kiểm tra thủ công. Tệp tải tạm sẽ được dọn sau khi kiểm tra hoặc cập nhật. Cookie đã lưu không bị ảnh hưởng.
 
 ### Lệnh ngắn và gỡ cài đặt
 
@@ -106,7 +106,7 @@ Requirements: `bash` and `curl`. Clipboard support additionally requires Termux:
 
 ### Automatic updates
 
-At each launch, the tool checks GitHub. A valid changed script replaces the active copy and restarts. If offline, the current version continues running. Select **8. Check / update now** for a manual check. Saved cookies are unaffected.
+At each launch, the tool checks GitHub. A valid changed script replaces the active copy and restarts. If offline, the current version continues running. Select **8. Check for updates** for a manual check. Saved cookies are unaffected.
 
 ### Shortcut and uninstall
 
