@@ -2,7 +2,7 @@
 
 # Muse.ai Cookie Manager for Termux
 # Local account management only.
-VERSION="1.2.1"
+VERSION="1.2.2"
 UPDATE_URL="https://raw.githubusercontent.com/khahdihdz/muse-cookie/main/muse-cookie.sh"
 
 set -u
@@ -99,29 +99,82 @@ add_account() {
     echo
     read -rp "Tên tài khoản: " NAME
     NAME=$(printf '%s' "$NAME" | tr -cd 'a-zA-Z0-9_-')
+    [ -n "$NAME" ] || { echo "Tên không hợp lệ."; return; }
 
-    [ -n "$NAME" ] || {
-        echo "Tên không hợp lệ."
-        return
-    }
-
-    echo "Nhập cookie Muse.ai (nội dung sẽ được ẩn):"
-    read -rsp "Cookie: " COOKIE
     echo
+    echo "Chọn định dạng cookie:"
+    echo "1. Cookie Header (name=value; ...)"
+    echo "2. JSON Cookie Export (dán nhiều dòng, kết thúc bằng dòng END)"
+    read -rp "Định dạng [1]: " FORMAT
+    [ -n "$FORMAT" ] || FORMAT=1
 
-    if [[ ! "$COOKIE" =~ (^|\;[[:space:]]*)hatch_sess=([^\;[:space:]]+) ]]; then
+    local COOKIE="" LINE TMP_JSON TMP_COOKIE
+    TMP_JSON="$BASE/.cookie-import.$$"
+    TMP_COOKIE="$BASE/.cookie-normalized.$$"
+    umask 077
+
+    case "$FORMAT" in
+        1)
+            read -rsp "Cookie (nội dung sẽ được ẩn): " COOKIE
+            echo
+            ;;
+        2)
+            command -v jq >/dev/null 2>&1 || {
+                echo "Cần jq để đọc JSON. Cài bằng lệnh: pkg install jq"
+                return
+            }
+            echo "Dán toàn bộ JSON Cookie Export."
+            echo "Nhập END trên một dòng riêng để hoàn tất (nội dung được ẩn)."
+            : > "$TMP_JSON"
+            while IFS= read -r -s LINE; do
+                [ "$LINE" = "END" ] && break
+                printf '%s\n' "$LINE" >> "$TMP_JSON"
+            done
+            echo
+
+            if ! jq -e '
+                (.cookies | type == "array") and
+                ([.cookies[] | select((.name | type == "string") and
+                                      (.value | type == "string"))] | length > 0)
+            ' "$TMP_JSON" >/dev/null 2>&1; then
+                rm -f -- "$TMP_JSON" "$TMP_COOKIE"
+                echo "JSON không hợp lệ hoặc không có mảng cookies chứa name/value."
+                return
+            fi
+
+            if ! jq -er '
+                [.cookies[]
+                 | select((.name | type == "string") and
+                          (.value | type == "string") and
+                          (.name | length > 0) and
+                          (.value | length > 0))
+                 | (.name + "=" + .value)]
+                | join("; ")
+            ' "$TMP_JSON" > "$TMP_COOKIE"; then
+                rm -f -- "$TMP_JSON" "$TMP_COOKIE"
+                echo "Không thể chuyển đổi JSON Cookie Export."
+                return
+            fi
+            COOKIE=$(cat "$TMP_COOKIE")
+            rm -f -- "$TMP_JSON" "$TMP_COOKIE"
+            ;;
+        *)
+            echo "Định dạng không hợp lệ."
+            return
+            ;;
+    esac
+
+    if [[ ! "$COOKIE" =~ (^|\\;[[:space:]]*)hatch_sess=([^\\;[:space:]]+) ]]; then
         echo "Thiếu cookie hatch_sess."
         unset COOKIE
         return
     fi
 
-    umask 077
     printf '%s\n' "$COOKIE" > "$DB/$NAME.cookie"
     chmod 600 "$DB/$NAME.cookie"
     unset COOKIE
-    echo "Đã lưu tài khoản: $NAME"
+    echo "Đã chuyển đổi và lưu cookie cho tài khoản: $NAME"
 }
-
 test_account() {
     select_account || {
         echo "Không tìm thấy tài khoản."
