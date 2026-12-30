@@ -15,6 +15,8 @@ Công cụ Bash chạy trên **Termux (Android, không cần root)** để quả
 - Xóa hồ sơ cookie cục bộ.
 - Cài lệnh ngắn `muse` để mở công cụ từ bất kỳ thư mục nào.
 - Tự kiểm tra và cập nhật phiên bản mới mỗi lần khởi chạy; có thể kiểm tra thủ công trong menu.
+- Tự thử tải lại khi mạng chập chờn; kiểm tra cú pháp Bash của bản tải về trước khi thay thế.
+- Bản cập nhật lỗi hoặc không hợp lệ không ghi đè script đang dùng; chế độ tự cập nhật chạy im lặng khi không có thay đổi.
 - Khi cập nhật, thay thế bản script đang chạy và dọn tệp tải tạm.
 - Gỡ cài đặt toàn bộ script và lệnh ngắn từ menu; cookie đã lưu được giữ lại.
 
@@ -93,6 +95,8 @@ A Bash utility for **Termux on Android (no root required)** that manages Muse.ai
 - Delete a locally stored cookie profile.
 - Install the `muse` shortcut.
 - Automatically check for and apply updates at launch, with a manual update option.
+- Retry transient downloads and validate Bash syntax before replacing the active script.
+- Keep the current script if an update is invalid; silent startup checks do not print unnecessary update messages.
 - Replace the active script and clean temporary update files.
 - Uninstall the script and shortcut from the menu while preserving saved cookies.
 
