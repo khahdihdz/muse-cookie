@@ -2,7 +2,7 @@
 
 # Muse.ai Cookie Manager for Termux
 # Local account management only.
-VERSION="1.2.3"
+VERSION="1.3.0"
 UPDATE_URL="https://raw.githubusercontent.com/khahdihdz/muse-cookie/main/muse-cookie.sh"
 
 set -u
@@ -31,7 +31,7 @@ update_script() {
         return 1
     }
 
-    if ! curl -fsSL --connect-timeout 5 --max-time 15 "$UPDATE_URL" -o "$UPDATE_TEMP"; then
+    if ! curl -fsSL --retry 2 --retry-delay 1 --connect-timeout 5 --max-time 20 "$UPDATE_URL" -o "$UPDATE_TEMP"; then
         rm -f -- "$UPDATE_TEMP"
         [ "$quiet" = "yes" ] || echo "Không thể kiểm tra cập nhật (kiểm tra mạng và thử lại)."
         return 1
@@ -46,6 +46,12 @@ update_script() {
 
     remote_version=$(sed -n 's/^VERSION="\([^"]*\)"/\1/p' "$UPDATE_TEMP" | head -n 1)
 
+    if [ -z "$remote_version" ] || ! bash -n "$UPDATE_TEMP" >/dev/null 2>&1; then
+        rm -f -- "$UPDATE_TEMP"
+        [ "$quiet" = "yes" ] || echo "Bản cập nhật lỗi cú pháp hoặc thiếu phiên bản; giữ nguyên bản hiện tại."
+        return 1
+    fi
+
     if cmp -s "$SELF_PATH" "$UPDATE_TEMP"; then
         rm -f -- "$UPDATE_TEMP"
         [ "$quiet" = "yes" ] || echo "Bạn đang dùng bản mới nhất (v$VERSION)."
@@ -59,10 +65,12 @@ update_script() {
         return 1
     fi
 
-    echo "Đã cập nhật Muse Cookie: v$VERSION → v$remote_version"
-    echo "Bản cũ tại vị trí này đã được thay thế; không tạo thêm bản cài trùng."
-    echo "Đang khởi động lại phiên bản mới..."
-    exec "$SELF_PATH" "$@"
+    if [ "$quiet" != "yes" ]; then
+        echo "Đã cập nhật Muse Cookie: v$VERSION → v$remote_version"
+        echo "Bản cũ tại vị trí này đã được thay thế; không tạo thêm bản cài trùng."
+        echo "Đang khởi động lại phiên bản mới..."
+    fi
+    exec "$SELF_PATH"
 }
 
 update_script yes || true
