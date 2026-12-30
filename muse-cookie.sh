@@ -2,7 +2,7 @@
 
 # Muse.ai Cookie Manager for Termux
 # Local account management only.
-VERSION="1.2.2"
+VERSION="1.2.3"
 UPDATE_URL="https://raw.githubusercontent.com/khahdihdz/muse-cookie/main/muse-cookie.sh"
 
 set -u
@@ -327,7 +327,7 @@ while true; do
     echo "5. Xóa tài khoản"
     echo "6. Cài lệnh ngắn (muse)"
     echo "7. Gỡ toàn bộ script và lệnh ngắn"
-    echo "8. Kiểm tra / cập nhật ngay"
+    echo "8. Kiểm tra cập nhật phiên bản"
     echo "0. Thoát"
     echo "================================"
 
