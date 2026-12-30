@@ -8,7 +8,7 @@ Công cụ Bash chạy trên **Termux (Android, không cần root)** để quả
 
 ### Tính năng
 
-- Thêm hoặc cập nhật nhiều hồ sơ cookie.
+- Thêm hoặc cập nhật nhiều hồ sơ cookie từ Cookie Header hoặc tự động chuyển JSON Cookie Export thành Cookie Header.
 - Liệt kê các hồ sơ đã lưu (chỉ hiển thị tên).
 - Gửi yêu cầu đến endpoint kiểm tra phiên và hiển thị HTTP status cùng phản hồi API.
 - Sao chép cookie vào clipboard khi đã cài Termux:API.
@@ -48,7 +48,7 @@ Chọn **7. Gỡ toàn bộ script và lệnh ngắn** để xóa script đang c
 
 1. Chạy `~/bin/muse-cookie` hoặc `muse` nếu đã cài lệnh ngắn.
 2. Chọn **1** để thêm tài khoản.
-3. Nhập tên hồ sơ, sau đó dán cookie phiên Muse.ai của chính bạn. Nội dung cookie được nhập ở chế độ ẩn.
+3. Nhập tên hồ sơ, chọn định dạng Cookie Header hoặc JSON Cookie Export, sau đó dán dữ liệu. Công cụ tự chuyển JSON thành Cookie Header; nội dung được nhập ở chế độ ẩn. Với JSON nhiều dòng, nhập `END` trên một dòng riêng để hoàn tất. Định dạng JSON yêu cầu `jq` (`pkg install jq`).
 4. Dùng các mục **2–8** để quản lý tài khoản, cập nhật hoặc gỡ cài đặt.
 
 Cookie phải chứa khóa phiên `hatch_sess`. Bạn cần tự lấy cookie từ phiên đăng nhập của mình trên trình duyệt; công cụ không tự đăng nhập hoặc trích xuất cookie từ trình duyệt.
@@ -87,7 +87,7 @@ A Bash utility for **Termux on Android (no root required)** that manages Muse.ai
 
 ### Features
 
-- Add or update multiple cookie profiles and list saved profile names.
+- Add or update cookie profiles from a Cookie Header or automatically convert a JSON Cookie Export into a Cookie Header.
 - Send a session-check request and display the HTTP status and API response.
 - Copy cookies to the Android clipboard with Termux:API.
 - Delete a locally stored cookie profile.
@@ -116,7 +116,7 @@ Select **7. Uninstall script and shortcut** to delete the active script, remove 
 
 ### Usage
 
-Run `~/bin/muse-cookie` or `muse`, then use the menu. The cookie must contain `hatch_sess`; obtain it from your own authenticated browser session. The tool does not log in or extract browser cookies.
+Run `~/bin/muse-cookie` or `muse`, then use the menu. Choose either a Cookie Header or a JSON Cookie Export. JSON exports are automatically converted to a Cookie Header; for multiline JSON, enter `END` on a separate line to finish. JSON conversion requires `jq` (`pkg install jq`). The resulting cookie must contain `hatch_sess`. Obtain it from your own authenticated browser session; the tool does not log in or extract browser cookies.
 
 ### Storage and security
 
