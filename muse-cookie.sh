@@ -164,7 +164,7 @@ add_account() {
             ;;
     esac
 
-    if [[ ! "$COOKIE" =~ (^|\\;[[:space:]]*)hatch_sess=([^\\;[:space:]]+) ]]; then
+    if [[ ! "$COOKIE" =~ (^|\;[[:space:]]*)hatch_sess=([^\;[:space:]]+) ]]; then
         echo "Thiếu cookie hatch_sess."
         unset COOKIE
         return
