@@ -2,6 +2,8 @@
 
 # Muse.ai Cookie Manager for Termux
 # Local account management only.
+VERSION="1.2.0"
+UPDATE_URL="https://raw.githubusercontent.com/khahdihdz/muse-cookie/main/muse-cookie.sh"
 
 set -u
 
@@ -17,6 +19,54 @@ command -v curl >/dev/null 2>&1 || {
     echo "Cần cài curl: pkg install curl"
     exit 1
 }
+
+SELF_PATH=$(readlink -f "$0" 2>/dev/null || true)
+UPDATE_TEMP="$BASE/.muse-cookie-update.$$"
+
+update_script() {
+    local quiet="${1:-no}" remote_version
+
+    [ -n "$SELF_PATH" ] && [ -f "$SELF_PATH" ] || {
+        [ "$quiet" = "yes" ] || echo "Không xác định được vị trí script hiện tại; bỏ qua cập nhật."
+        return 1
+    }
+
+    if ! curl -fsSL --connect-timeout 5 --max-time 15 "$UPDATE_URL" -o "$UPDATE_TEMP"; then
+        rm -f -- "$UPDATE_TEMP"
+        [ "$quiet" = "yes" ] || echo "Không thể kiểm tra cập nhật (kiểm tra mạng và thử lại)."
+        return 1
+    fi
+
+    if ! grep -q '^# Muse.ai Cookie Manager for Termux$' "$UPDATE_TEMP" ||
+       ! grep -q '^VERSION="' "$UPDATE_TEMP"; then
+        rm -f -- "$UPDATE_TEMP"
+        [ "$quiet" = "yes" ] || echo "Tệp cập nhật không hợp lệ; giữ nguyên bản hiện tại."
+        return 1
+    fi
+
+    remote_version=$(sed -n 's/^VERSION="\([^"]*\)"/\1/p' "$UPDATE_TEMP" | head -n 1)
+
+    if cmp -s "$SELF_PATH" "$UPDATE_TEMP"; then
+        rm -f -- "$UPDATE_TEMP"
+        [ "$quiet" = "yes" ] || echo "Bạn đang dùng bản mới nhất (v$VERSION)."
+        return 0
+    fi
+
+    chmod 700 "$UPDATE_TEMP"
+    if ! mv -f -- "$UPDATE_TEMP" "$SELF_PATH"; then
+        rm -f -- "$UPDATE_TEMP"
+        [ "$quiet" = "yes" ] || echo "Không thể thay thế script hiện tại; bản cũ vẫn được giữ."
+        return 1
+    fi
+
+    echo "Đã cập nhật Muse Cookie: v$VERSION → v$remote_version"
+    echo "Bản cũ tại vị trí này đã được thay thế; không tạo thêm bản cài trùng."
+    echo "Đang khởi động lại phiên bản mới..."
+    exec "$SELF_PATH" "$@"
+}
+
+# Automatically check for updates at every launch. If offline, keep running.
+update_script yes || true
 
 pause() {
     echo
@@ -138,7 +188,7 @@ delete_account() {
 
 install_shortcut() {
     local script_path rc_file shell_name
-    script_path=$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")
+    script_path="$SELF_PATH"
     mkdir -p "$BIN_DIR"
 
     if [ -e "$SHORTCUT" ] || [ -L "$SHORTCUT" ]; then
@@ -183,7 +233,7 @@ install_shortcut() {
 
 remove_shortcut() {
     local script_path target rc_file shell_name
-    script_path=$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")
+    script_path="$SELF_PATH"
 
     if [ -L "$SHORTCUT" ]; then
         target=$(readlink -f "$SHORTCUT" 2>/dev/null || true)
@@ -217,6 +267,7 @@ while true; do
     clear
     echo "================================"
     echo "       MUSE.AI COOKIE MANAGER"
+    echo "             v$VERSION"
     echo "================================"
     echo "1. Thêm / cập nhật tài khoản"
     echo "2. Danh sách tài khoản"
@@ -225,6 +276,7 @@ while true; do
     echo "5. Xóa tài khoản"
     echo "6. Cài lệnh ngắn (muse)"
     echo "7. Xóa lệnh ngắn (muse)"
+    echo "8. Kiểm tra / cập nhật ngay"
     echo "0. Thoát"
     echo "================================"
 
@@ -237,6 +289,7 @@ while true; do
         5) delete_account; pause ;;
         6) install_shortcut; pause ;;
         7) remove_shortcut; pause ;;
+        8) update_script no; pause ;;
         0) exit 0 ;;
         *) echo "Lựa chọn không hợp lệ."; sleep 1 ;;
     esac
