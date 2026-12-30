@@ -2,7 +2,7 @@
 
 # Muse.ai Cookie Manager for Termux
 # Local account management only.
-VERSION="1.2.0"
+VERSION="1.2.1"
 UPDATE_URL="https://raw.githubusercontent.com/khahdihdz/muse-cookie/main/muse-cookie.sh"
 
 set -u
@@ -65,7 +65,6 @@ update_script() {
     exec "$SELF_PATH" "$@"
 }
 
-# Automatically check for updates at every launch. If offline, keep running.
 update_script yes || true
 
 pause() {
@@ -120,7 +119,6 @@ add_account() {
     printf '%s\n' "$COOKIE" > "$DB/$NAME.cookie"
     chmod 600 "$DB/$NAME.cookie"
     unset COOKIE
-
     echo "Đã lưu tài khoản: $NAME"
 }
 
@@ -151,7 +149,6 @@ test_account() {
 
     CODE=$(printf '%s\n' "$RESULT" | tail -n 1)
     BODY=$(printf '%s\n' "$RESULT" | sed '$d')
-
     echo "HTTP: $CODE"
     echo "Phản hồi:"
     printf '%s\n' "$BODY" | head -c 1500
@@ -187,80 +184,81 @@ delete_account() {
 }
 
 install_shortcut() {
-    local script_path rc_file shell_name
-    script_path="$SELF_PATH"
+    local rc_file shell_name
     mkdir -p "$BIN_DIR"
 
     if [ -e "$SHORTCUT" ] || [ -L "$SHORTCUT" ]; then
-        if [ -L "$SHORTCUT" ] && [ "$(readlink -f "$SHORTCUT" 2>/dev/null)" = "$script_path" ]; then
+        if [ -L "$SHORTCUT" ] && [ "$(readlink -f "$SHORTCUT" 2>/dev/null)" = "$SELF_PATH" ]; then
             echo "Lệnh ngắn 'muse' đã được cài đặt."
         else
             read -rp "Đã tồn tại $SHORTCUT. Thay thế bằng lệnh muse-cookie? (y/N): " CONFIRM
-            if [[ "$CONFIRM" != "y" && "$CONFIRM" != "Y" ]]; then
+            [[ "$CONFIRM" == "y" || "$CONFIRM" == "Y" ]] || {
                 echo "Đã hủy, không thay đổi tệp hiện có."
                 return
-            fi
+            }
             rm -f -- "$SHORTCUT"
-            ln -s "$script_path" "$SHORTCUT" || {
+            ln -s "$SELF_PATH" "$SHORTCUT" || {
                 echo "Không thể tạo lệnh ngắn."
                 return
             }
         fi
     else
-        ln -s "$script_path" "$SHORTCUT" || {
+        ln -s "$SELF_PATH" "$SHORTCUT" || {
             echo "Không thể tạo lệnh ngắn."
             return
         }
     fi
 
     shell_name=$(basename "${SHELL:-bash}")
-    if [ "$shell_name" = "zsh" ]; then
-        rc_file="$HOME/.zshrc"
-    else
-        rc_file="$HOME/.bashrc"
-    fi
-
+    if [ "$shell_name" = "zsh" ]; then rc_file="$HOME/.zshrc"; else rc_file="$HOME/.bashrc"; fi
     touch "$rc_file"
     if ! grep -Fq "$PATH_MARKER" "$rc_file"; then
         printf '\nexport PATH="$HOME/bin:$PATH" %s\n' "$PATH_MARKER" >> "$rc_file"
     fi
-
     export PATH="$BIN_DIR:$PATH"
     echo "Đã cài lệnh ngắn: muse"
     echo "Mở terminal mới hoặc chạy: source $rc_file"
-    echo "Sau đó dùng lệnh: muse"
 }
 
-remove_shortcut() {
-    local script_path target rc_file shell_name
-    script_path="$SELF_PATH"
+uninstall_tool() {
+    local rc_file shell_name target
+
+    echo
+    echo "THAO TÁC NÀY SẼ XÓA:"
+    echo "- Script Muse Cookie Manager đang cài: $SELF_PATH"
+    echo "- Lệnh ngắn ~/bin/muse nếu nó trỏ đến script này"
+    echo "- Dòng PATH do công cụ thêm vào hồ sơ shell"
+    echo
+    echo "Cookie đã lưu trong ~/.config/muse-cookie sẽ ĐƯỢC GIỮ NGUYÊN."
+    read -rp "Nhập XOA để xác nhận gỡ toàn bộ script: " CONFIRM
+    if [ "$CONFIRM" != "XOA" ]; then
+        echo "Đã hủy. Không có tệp nào bị xóa."
+        return
+    fi
+
+    if [ -z "$SELF_PATH" ] || [ ! -f "$SELF_PATH" ]; then
+        echo "Không xác định được tệp script; dừng để tránh xóa nhầm."
+        return
+    fi
 
     if [ -L "$SHORTCUT" ]; then
         target=$(readlink -f "$SHORTCUT" 2>/dev/null || true)
-        if [ "$target" = "$script_path" ]; then
+        if [ "$target" = "$SELF_PATH" ]; then
             rm -f -- "$SHORTCUT"
-            echo "Đã xóa lệnh ngắn: muse"
-        else
-            echo "Lệnh $SHORTCUT không trỏ đến script này; giữ nguyên để tránh xóa nhầm."
         fi
-    elif [ -e "$SHORTCUT" ]; then
-        echo "$SHORTCUT không phải symlink; giữ nguyên để tránh xóa nhầm."
-    else
-        echo "Lệnh ngắn muse chưa được cài."
     fi
 
     shell_name=$(basename "${SHELL:-bash}")
-    if [ "$shell_name" = "zsh" ]; then
-        rc_file="$HOME/.zshrc"
-    else
-        rc_file="$HOME/.bashrc"
-    fi
-
+    if [ "$shell_name" = "zsh" ]; then rc_file="$HOME/.zshrc"; else rc_file="$HOME/.bashrc"; fi
     if [ -f "$rc_file" ] && grep -Fq "$PATH_MARKER" "$rc_file"; then
         sed -i "\|$PATH_MARKER|d" "$rc_file"
-        echo "Đã gỡ cấu hình PATH do script thêm vào $rc_file."
-        echo "Mở terminal mới để cập nhật PATH."
     fi
+
+    rm -f -- "$SELF_PATH"
+    rm -f -- "$UPDATE_TEMP"
+    echo "Đã gỡ script và lệnh ngắn (nếu có). Cookie vẫn được giữ tại ~/.config/muse-cookie."
+    echo "Đóng cửa sổ Termux này hoặc chạy exit."
+    exit 0
 }
 
 while true; do
@@ -275,7 +273,7 @@ while true; do
     echo "4. Sao chép cookie"
     echo "5. Xóa tài khoản"
     echo "6. Cài lệnh ngắn (muse)"
-    echo "7. Xóa lệnh ngắn (muse)"
+    echo "7. Gỡ toàn bộ script và lệnh ngắn"
     echo "8. Kiểm tra / cập nhật ngay"
     echo "0. Thoát"
     echo "================================"
@@ -288,7 +286,7 @@ while true; do
         4) copy_cookie; pause ;;
         5) delete_account; pause ;;
         6) install_shortcut; pause ;;
-        7) remove_shortcut; pause ;;
+        7) uninstall_tool ;;
         8) update_script no; pause ;;
         0) exit 0 ;;
         *) echo "Lựa chọn không hợp lệ."; sleep 1 ;;
