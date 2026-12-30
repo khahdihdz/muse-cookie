@@ -141,7 +141,7 @@ add_account() {
                     IMPORT_DONE="yes"
                     break
                 fi
-                printf '%s\\n' "$LINE" >> "$TMP_JSON"
+                printf '%s\n' "$LINE" >> "$TMP_JSON"
                 printf '•'
             done
             echo
