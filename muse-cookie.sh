@@ -2,7 +2,7 @@
 
 # Muse.ai Cookie Manager for Termux
 # Local account management only.
-VERSION="1.3.0"
+VERSION="1.3.1"
 UPDATE_URL="https://raw.githubusercontent.com/khahdihdz/muse-cookie/main/muse-cookie.sh"
 
 set -u
@@ -133,14 +133,27 @@ add_account() {
             }
             echo "Dán toàn bộ JSON Cookie Export."
             echo "Nhập END trên một dòng riêng để hoàn tất (nội dung được ẩn)."
+            echo "Đang chờ dữ liệu... Mỗi dấu • tương ứng một dòng đã nhận."
             : > "$TMP_JSON"
+            local IMPORT_DONE="no"
             while IFS= read -r -s LINE; do
-                [ "$LINE" = "END" ] && break
-                printf '%s\n' "$LINE" >> "$TMP_JSON"
+                if [ "$LINE" = "END" ]; then
+                    IMPORT_DONE="yes"
+                    break
+                fi
+                printf '%s\\n' "$LINE" >> "$TMP_JSON"
+                printf '•'
             done
             echo
 
+            if [ "$IMPORT_DONE" != "yes" ]; then
+                rm -f -- "$TMP_JSON" "$TMP_COOKIE"
+                echo "Đã kết thúc nhập trước khi nhận được END. Hãy thử lại."
+                return
+            fi
+
             if ! jq -e '
+
                 (.cookies | type == "array") and
                 ([.cookies[] | select((.name | type == "string") and
                                       (.value | type == "string"))] | length > 0)
