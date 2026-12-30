@@ -50,7 +50,7 @@ Chọn **7. Gỡ toàn bộ script và lệnh ngắn** để xóa script đang c
 
 1. Chạy `~/bin/muse-cookie` hoặc `muse` nếu đã cài lệnh ngắn.
 2. Chọn **1** để thêm tài khoản.
-3. Nhập tên hồ sơ, chọn định dạng Cookie Header hoặc JSON Cookie Export, sau đó dán dữ liệu. Công cụ tự chuyển JSON thành Cookie Header; nội dung được nhập ở chế độ ẩn. Với JSON nhiều dòng, nhập `END` trên một dòng riêng để hoàn tất. Định dạng JSON yêu cầu `jq` (`pkg install jq`).
+3. Nhập tên hồ sơ, chọn định dạng Cookie Header hoặc JSON Cookie Export, sau đó dán dữ liệu. Khi nhập JSON nhiều dòng, nội dung được ẩn và mỗi dấu `•` xác nhận một dòng đã nhận; nhập `END` trên một dòng riêng để hoàn tất. Nếu kết thúc nhập trước `END`, công cụ sẽ báo lỗi thay vì xử lý dữ liệu thiếu. Định dạng JSON yêu cầu `jq` (`pkg install jq`).
 4. Dùng các mục **2–8** để quản lý tài khoản, cập nhật hoặc gỡ cài đặt.
 
 Cookie phải chứa khóa phiên `hatch_sess`. Bạn cần tự lấy cookie từ phiên đăng nhập của mình trên trình duyệt; công cụ không tự đăng nhập hoặc trích xuất cookie từ trình duyệt.
@@ -120,7 +120,7 @@ Select **7. Uninstall script and shortcut** to delete the active script, remove 
 
 ### Usage
 
-Run `~/bin/muse-cookie` or `muse`, then use the menu. Choose either a Cookie Header or a JSON Cookie Export. JSON exports are automatically converted to a Cookie Header; for multiline JSON, enter `END` on a separate line to finish. JSON conversion requires `jq` (`pkg install jq`). The resulting cookie must contain `hatch_sess`. Obtain it from your own authenticated browser session; the tool does not log in or extract browser cookies.
+Run `~/bin/muse-cookie` or `muse`, then use the menu. Choose either a Cookie Header or a JSON Cookie Export. While multiline JSON is being pasted, its contents stay hidden and each `•` confirms that one line was received. Enter `END` on a separate line to finish; if input ends before `END`, the tool reports an error instead of processing incomplete data. JSON conversion requires `jq` (`pkg install jq`). The resulting cookie must contain `hatch_sess`. Obtain it from your own authenticated browser session; the tool does not log in or extract browser cookies.
 
 ### Storage and security
 
